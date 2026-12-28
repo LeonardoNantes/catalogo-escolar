@@ -98,7 +98,7 @@ module.exports = async (req, res) => {
   // A imagem da capa precisa de endereço completo (com o domínio) pro
   // WhatsApp achar — monta a partir do próprio site, assim funciona com
   // qualquer nome que o Vercel der pro projeto.
-  let imagem = `https://${req.headers.host}/assets/og-capa-material-escolar.jpg`;
+  let imagem = `https://${req.headers.host}/assets/voltasasaulas-0127-link.jpg`;
 
   try {
     const url = new URL(req.url, `https://${req.headers.host}`);
