@@ -131,6 +131,15 @@ async function anexarFotosDosProdutos(itens) {
   }
 }
 
+// A lista usa a cópia pequena de cada foto (mesmo nome, terminando em
+// "-thumb.jpg"; o Painel de Preços cria junto com a foto). A original fica
+// pro zoom, PDF, imagem e compartilhar. Sem a pequena, a lista cai sozinha
+// pra original (ver o "error" depois de desenhar a lista).
+function urlMiniatura(fotoUrl) {
+  if (!fotoUrl) return fotoUrl;
+  return fotoUrl.replace(/\.(jpe?g|png)$/i, "-thumb.jpg");
+}
+
 function formatarDataCurta(dataISO) {
   if (!dataISO) return "";
   const [, mes, dia] = dataISO.split("-");
@@ -568,7 +577,7 @@ function renderizarItens() {
       const interessado = qty > 0;
       return `
         <div class="item-card" data-item-codigo="${escapeAttr(item.codigo)}" style="background: ${info.bg};">
-          <div class="item-icone${item.foto_url ? " tem-foto" : ""}"${item.foto_url ? ` data-foto="${escapeAttr(item.foto_url)}"` : ""}>${item.foto_url ? `<img class="item-foto-miniatura" src="${escapeAttr(item.foto_url)}" alt="" loading="lazy">` : iconeCategoria(item.categoria, info.fg)}</div>
+          <div class="item-icone${item.foto_url ? " tem-foto" : ""}"${item.foto_url ? ` data-foto="${escapeAttr(item.foto_url)}"` : ""}>${item.foto_url ? `<img class="item-foto-miniatura" src="${escapeAttr(urlMiniatura(item.foto_url))}" data-original="${escapeAttr(item.foto_url)}" alt="" loading="lazy">` : iconeCategoria(item.categoria, info.fg)}</div>
           <div class="item-corpo">
             <div class="item-descricao">${escapeHtml(item.descricao)}</div>
             <div class="item-codigos-linha">
@@ -594,6 +603,11 @@ function renderizarItens() {
     })
     .join("");
 
+  lista.querySelectorAll(".item-foto-miniatura").forEach((img) => {
+    img.addEventListener("error", () => {
+      if (img.src !== img.dataset.original) img.src = img.dataset.original;
+    }, { once: true });
+  });
   lista.querySelectorAll(".item-qty").forEach((el) => {
     const codigo = el.dataset.codigo;
     el.querySelector(".btn-dec").addEventListener("click", () => dec(codigo));
