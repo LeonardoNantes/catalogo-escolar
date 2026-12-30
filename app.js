@@ -96,6 +96,9 @@ async function buscarItensEscolar(area) {
       .eq("area", area)
       .eq("ativo", true)
       .order("ordem", { ascending: true })
+      // Desempate: há itens com a mesma posição e, sem isso, um bloco podia
+      // repetir ou pular itens do outro.
+      .order("id", { ascending: true })
       .range(inicio, inicio + bloco - 1);
     if (error) throw error;
     itens.push(...(data || []));
